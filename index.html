@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>👻 GhostCap AI — Capacitor Health Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05080f;
+    --bg2: #080d18;
+    --panel: #0b1220;
+    --panel2: #0e1628;
+    --border: #162033;
+    --border2: #1e3050;
+    --green: #05f5a0;
+    --green2: #00c97a;
+    --yellow: #f5c842;
+    --yellow2: #e8b020;
+    --red: #f54242;
+    --red2: #c92020;
+    --blue: #2d8cf0;
+    --blue2: #6eb3ff;
+    --cyan: #00d4cc;
+    --text: #dce8ff;
+    --text2: #6a8db5;
+    --text3: #2e4a6e;
+    --glow-green: 0 0 24px rgba(5,245,160,0.25);
+    --glow-red: 0 0 24px rgba(245,66,66,0.25);
+    --glow-yellow: 0 0 24px rgba(245,200,66,0.25);
+    --glow-blue: 0 0 24px rgba(45,140,240,0.25);
+    --glow-cyan: 0 0 24px rgba(0,212,204,0.25);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Space Grotesk',sans-serif; min-height:100vh; overflow-x:hidden; }
+  body::before { content:''; position:fixed; inset:0; background-image:radial-gradient(circle,rgba(45,140,240,0.07) 1px,transparent 1px); background-size:32px 32px; pointer-events:none; z-index:0; }
+  body::after { content:''; position:fixed; top:0; left:0; right:0; height:300px; background:radial-gradient(ellipse 80% 40% at 50% -10%,rgba(45,140,240,0.07),transparent); pointer-events:none; z-index:0; }
+  .container { position:relative; z-index:1; }
+
+  header { display:flex; align-items:center; justify-content:space-between; height:60px; padding:0 28px; background:rgba(5,8,15,0.92); border-bottom:1px solid var(--border2); backdrop-filter:blur(20px); position:sticky; top:0; z-index:100; }
+  .logo { display:flex; align-items:center; gap:14px; }
+  .logo-icon { width:36px; height:36px; background:linear-gradient(135deg,#1a3a6e,#2d8cf0); border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 0 0 1px rgba(45,140,240,0.3),var(--glow-blue); animation:logoGlow 3s ease-in-out infinite; }
+  @keyframes logoGlow { 0%,100%{box-shadow:0 0 0 1px rgba(45,140,240,0.3),0 0 20px rgba(45,140,240,0.3)} 50%{box-shadow:0 0 0 1px rgba(45,140,240,0.6),0 0 35px rgba(45,140,240,0.5)} }
+  .logo-name { font-family:'Syne',sans-serif; font-size:20px; font-weight:800; letter-spacing:1px; color:#fff; line-height:1; }
+  .logo-tag { font-family:'DM Mono',monospace; font-size:9px; color:var(--cyan); letter-spacing:3px; margin-top:3px; text-transform:uppercase; }
+  .header-center { display:flex; align-items:center; gap:8px; font-family:'DM Mono',monospace; font-size:11px; color:var(--text2); }
+  .live-dot { width:7px; height:7px; background:var(--green); border-radius:50%; box-shadow:0 0 8px var(--green); animation:blink 1.2s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.25} }
+  .header-stats { display:flex; gap:28px; }
+  .hstat { text-align:right; }
+  .hstat-val { font-family:'Syne',sans-serif; font-size:16px; font-weight:700; color:var(--cyan); line-height:1; }
+  .hstat-label { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:2px; margin-top:2px; }
+
+  .nav-tabs { display:flex; gap:2px; padding:10px 28px; background:var(--bg2); border-bottom:1px solid var(--border); }
+  .tab { padding:7px 18px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--text2); font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:500; cursor:pointer; transition:all 0.2s; }
+  .tab:hover { color:var(--text); background:rgba(255,255,255,0.03); border-color:var(--border2); }
+  .tab.active { color:var(--cyan); background:rgba(0,212,204,0.07); border-color:rgba(0,212,204,0.3); box-shadow:var(--glow-cyan); }
+
+  .page { display:none; padding:22px 28px; }
+  .page.active { display:block; }
+
+  .g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+  .g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:18px; }
+  .g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:18px; }
+  .gmain { display:grid; grid-template-columns:1fr 360px; gap:14px; margin-bottom:18px; }
+  .gdetail { display:grid; grid-template-columns:260px 1fr 260px; gap:14px; }
+
+  .panel { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; position:relative; overflow:hidden; }
+  .panel::before { content:''; position:absolute; top:0; left:20px; right:20px; height:1px; background:linear-gradient(90deg,transparent,rgba(45,140,240,0.35),transparent); }
+  .ptitle { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); letter-spacing:2.5px; text-transform:uppercase; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+  .ptitle::before { content:''; width:3px; height:10px; background:var(--cyan); border-radius:2px; flex-shrink:0; }
+
+  .kpi { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px 20px; position:relative; overflow:hidden; transition:all 0.25s; }
+  .kpi:hover { border-color:var(--border2); transform:translateY(-2px); }
+  .kpi-glow { position:absolute; top:0; right:0; width:100px; height:100px; border-radius:50%; filter:blur(40px); opacity:0.12; }
+  .kpi.g .kpi-glow{background:var(--green)} .kpi.y .kpi-glow{background:var(--yellow)} .kpi.r .kpi-glow{background:var(--red)} .kpi.b .kpi-glow{background:var(--blue)}
+  .kpi::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; border-radius:0 0 12px 12px; }
+  .kpi.g::after{background:linear-gradient(90deg,transparent,var(--green),transparent)} .kpi.y::after{background:linear-gradient(90deg,transparent,var(--yellow),transparent)} .kpi.r::after{background:linear-gradient(90deg,transparent,var(--red),transparent)} .kpi.b::after{background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+  .kpi-label { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+  .kpi-val { font-family:'Syne',sans-serif; font-size:36px; font-weight:800; line-height:1; margin-bottom:6px; }
+  .kpi.g .kpi-val{color:var(--green)} .kpi.y .kpi-val{color:var(--yellow)} .kpi.r .kpi-val{color:var(--red)} .kpi.b .kpi-val{color:var(--blue2)}
+  .kpi-sub { font-size:12px; color:var(--text2); }
+  .kpi-icon { position:absolute; top:18px; right:18px; font-size:22px; opacity:0.5; }
+
+  .mach-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; }
+  .mnode { border-radius:10px; padding:10px 8px; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; transition:all 0.25s; border:1px solid transparent; position:relative; aspect-ratio:1; }
+  .mnode:hover { transform:scale(1.06); z-index:10; }
+  .mnode.ok  { background:rgba(5,245,160,0.05); border-color:rgba(5,245,160,0.2); }
+  .mnode.ok:hover { background:rgba(5,245,160,0.1); box-shadow:0 0 20px rgba(5,245,160,0.15); }
+  .mnode.warn { background:rgba(245,200,66,0.05); border-color:rgba(245,200,66,0.2); }
+  .mnode.warn:hover { background:rgba(245,200,66,0.1); box-shadow:0 0 20px rgba(245,200,66,0.15); }
+  .mnode.crit { background:rgba(245,66,66,0.05); border-color:rgba(245,66,66,0.2); animation:critPulse 2s ease-in-out infinite; }
+  @keyframes critPulse { 0%,100%{box-shadow:none} 50%{box-shadow:0 0 16px rgba(245,66,66,0.2)} }
+  .mnode .ndot { position:absolute; top:7px; right:7px; width:5px; height:5px; border-radius:50%; }
+  .mnode.ok .ndot{background:var(--green);box-shadow:0 0 5px var(--green)} .mnode.warn .ndot{background:var(--yellow);box-shadow:0 0 5px var(--yellow)} .mnode.crit .ndot{background:var(--red);box-shadow:0 0 5px var(--red);animation:blink 0.8s ease-in-out infinite}
+  .mnode .nicon { font-size:18px; margin-bottom:4px; }
+  .mnode .nid { font-family:'DM Mono',monospace; font-size:8px; color:var(--text3); letter-spacing:1px; }
+  .mnode .nhp { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; margin-top:2px; }
+  .mnode.ok .nhp{color:var(--green)} .mnode.warn .nhp{color:var(--yellow)} .mnode.crit .nhp{color:var(--red)}
+
+  .gauge-wrap { position:relative; width:180px; height:180px; margin:0 auto 14px; }
+  .gauge-svg { width:180px; height:180px; transform:rotate(-90deg); }
+  .gauge-bg { fill:none; stroke:var(--panel2); stroke-width:14; }
+  .gauge-fill { fill:none; stroke-width:14; stroke-linecap:round; transition:stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1),stroke 0.5s; }
+  .gauge-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+  .gauge-pct { font-family:'Syne',sans-serif; font-size:34px; font-weight:800; line-height:1; }
+  .gauge-lbl { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:2px; margin-top:4px; }
+  .gauge-badge { display:inline-block; font-family:'Space Grotesk',sans-serif; font-size:12px; font-weight:600; padding:5px 16px; border-radius:20px; letter-spacing:0.5px; margin-bottom:14px; }
+  .gauge-badge.ok{background:rgba(5,245,160,0.1);color:var(--green);border:1px solid rgba(5,245,160,0.3)} .gauge-badge.warn{background:rgba(245,200,66,0.1);color:var(--yellow);border:1px solid rgba(245,200,66,0.3)} .gauge-badge.crit{background:rgba(245,66,66,0.1);color:var(--red);border:1px solid rgba(245,66,66,0.3);animation:critPulse 1.5s ease-in-out infinite}
+
+  .mbox { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .mbox-lbl { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px; }
+  .mbox-val { font-family:'Syne',sans-serif; font-size:17px; font-weight:700; line-height:1.1; }
+  .mbox-sub { font-size:11px; color:var(--text2); margin-top:2px; }
+
+  .tbl { width:100%; border-collapse:collapse; }
+  .tbl th { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:2px; text-align:left; padding:8px 12px; border-bottom:1px solid var(--border); text-transform:uppercase; font-weight:400; }
+  .tbl td { padding:10px 12px; font-size:13px; border-bottom:1px solid rgba(22,32,51,0.7); vertical-align:middle; }
+  .tbl tr:hover td { background:rgba(45,140,240,0.03); }
+  .tbl tr:last-child td { border-bottom:none; }
+
+  .pill { display:inline-flex; align-items:center; gap:5px; padding:3px 10px; border-radius:20px; font-family:'Space Grotesk',sans-serif; font-size:11px; font-weight:600; }
+  .pill.ok{background:rgba(5,245,160,0.08);color:var(--green);border:1px solid rgba(5,245,160,0.25)} .pill.warn{background:rgba(245,200,66,0.08);color:var(--yellow);border:1px solid rgba(245,200,66,0.25)} .pill.crit{background:rgba(245,66,66,0.08);color:var(--red);border:1px solid rgba(245,66,66,0.25)}
+  .vel { font-family:'DM Mono',monospace; font-size:9px; padding:2px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:1px; }
+  .vel.stable{background:rgba(5,245,160,0.08);color:var(--green)} .vel.accel{background:rgba(245,200,66,0.08);color:var(--yellow)} .vel.crit{background:rgba(245,66,66,0.08);color:var(--red)}
+
+  .pbar { background:var(--bg2); height:5px; border-radius:3px; overflow:hidden; margin-top:6px; }
+  .pfill { height:100%; border-radius:3px; transition:width 1s ease; }
+
+  .alert-card { background:var(--bg2); border:1px solid var(--border); border-left:3px solid var(--red); border-radius:8px; padding:14px 16px; margin-bottom:10px; }
+  .alert-card.warn{border-left-color:var(--yellow)} .alert-card.info{border-left-color:var(--blue)}
+  .alert-hdr { display:flex; justify-content:space-between; align-items:center; margin-bottom:7px; }
+  .alert-type { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; }
+  .alert-card .alert-type{color:var(--red)} .alert-card.warn .alert-type{color:var(--yellow)} .alert-card.info .alert-type{color:var(--blue2)}
+  .alert-time { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); }
+  .alert-msg { font-size:13px; color:var(--text); line-height:1.55; }
+
+  .stitle { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; color:var(--text2); letter-spacing:0.5px; margin-bottom:16px; display:flex; align-items:center; gap:12px; }
+  .stitle::after { content:''; flex:1; height:1px; background:linear-gradient(90deg,var(--border2),transparent); }
+
+  .chart-c { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:12px; margin-bottom:10px; }
+  .chart-lbl { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); letter-spacing:1.5px; text-transform:uppercase; }
+  .chart-val { color:var(--cyan); font-size:11px; }
+
+  .demo-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .dbtn { padding:14px 16px; border-radius:10px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; cursor:pointer; transition:all 0.2s; text-align:left; }
+  .dbtn:hover { transform:translateY(-2px); }
+  .dbtn .dicon { font-size:20px; display:block; margin-bottom:6px; }
+  .dbtn .dsub { font-size:11px; color:var(--text2); font-weight:400; margin-top:3px; }
+  .dbtn.dg{border-color:rgba(5,245,160,0.3);color:var(--green)} .dbtn.dg:hover{background:rgba(5,245,160,0.06);box-shadow:0 4px 20px rgba(5,245,160,0.15)}
+  .dbtn.dy{border-color:rgba(245,200,66,0.3);color:var(--yellow)} .dbtn.dy:hover{background:rgba(245,200,66,0.06);box-shadow:0 4px 20px rgba(245,200,66,0.15)}
+  .dbtn.dr{border-color:rgba(245,66,66,0.3);color:var(--red)} .dbtn.dr:hover{background:rgba(245,66,66,0.06);box-shadow:0 4px 20px rgba(245,66,66,0.15)}
+  .dbtn.db{border-color:rgba(45,140,240,0.3);color:var(--blue2)} .dbtn.db:hover{background:rgba(45,140,240,0.06);box-shadow:0 4px 20px rgba(45,140,240,0.15)}
+
+  .slider-wrap { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:16px; }
+  .slider-lbl { display:flex; justify-content:space-between; font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); letter-spacing:2px; margin-bottom:12px; }
+  input[type=range] { width:100%; -webkit-appearance:none; height:5px; border-radius:3px; background:var(--panel2); outline:none; cursor:pointer; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:18px; height:18px; border-radius:50%; background:var(--cyan); border:2px solid var(--bg); box-shadow:0 0 10px var(--cyan); cursor:pointer; }
+
+  .slog-item { display:flex; align-items:flex-start; gap:12px; padding:9px 0; border-bottom:1px solid rgba(22,32,51,0.6); font-size:13px; }
+  .slog-item:last-child{border-bottom:none}
+  .sdot { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+
+  .notif { position:fixed; top:72px; right:24px; background:var(--panel2); border:1px solid var(--red); border-radius:10px; padding:14px 18px; z-index:1000; max-width:300px; animation:slideIn 0.3s ease; box-shadow:0 8px 30px rgba(0,0,0,0.4),var(--glow-red); }
+  .notif.g{border-color:var(--green);box-shadow:0 8px 30px rgba(0,0,0,0.4),var(--glow-green)} .notif.y{border-color:var(--yellow);box-shadow:0 8px 30px rgba(0,0,0,0.4),var(--glow-yellow)}
+  @keyframes slideIn { from{opacity:0;transform:translateX(16px)} to{opacity:1;transform:translateX(0)} }
+  .notif-t { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; margin-bottom:6px; }
+  .notif .notif-t{color:var(--red)} .notif.g .notif-t{color:var(--green)} .notif.y .notif-t{color:var(--yellow)}
+  .notif-m { font-size:12px; color:var(--text); line-height:1.45; }
+
+  .cost-bar{margin-bottom:12px} .cost-lbl{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px;font-weight:500} .cost-track{height:7px;background:var(--bg2);border-radius:4px;overflow:hidden} .cost-fill{height:100%;border-radius:4px;transition:width 1.5s ease}
+
+  .fstat { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:22px; text-align:center; }
+  .fstat-val { font-family:'Syne',sans-serif; font-size:44px; font-weight:800; line-height:1; margin-bottom:8px; }
+  .fstat-lbl { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:2px; text-transform:uppercase; }
+
+  /* ── DRILL-DOWN ── */
+  .drill-machine { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:12px; cursor:pointer; transition:all 0.25s; }
+  .drill-machine:hover{border-color:var(--border2)}
+  .drill-machine.expanded{border-color:rgba(45,140,240,0.4);background:rgba(11,18,32,0.9)}
+  .drill-mhdr { display:flex; align-items:center; justify-content:space-between; }
+  .drill-mleft { display:flex; align-items:center; gap:14px; }
+  .drill-micon { width:42px; height:42px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+  .drill-micon.ok{background:rgba(5,245,160,0.1);border:1px solid rgba(5,245,160,0.2)} .drill-micon.warn{background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.2)} .drill-micon.crit{background:rgba(245,66,66,0.1);border:1px solid rgba(245,66,66,0.2)}
+  .drill-mname { font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:var(--text); }
+  .drill-mmeta { font-family:'DM Mono',monospace; font-size:10px; color:var(--text3); margin-top:3px; letter-spacing:1px; }
+  .drill-mright { display:flex; align-items:center; gap:16px; }
+  .drill-toggle { font-family:'DM Mono',monospace; font-size:12px; color:var(--text3); transition:transform 0.3s; }
+  .drill-machine.expanded .drill-toggle{transform:rotate(180deg)}
+  .drill-groups { margin-top:14px; display:none; }
+  .drill-machine.expanded .drill-groups{display:block}
+
+  .group-row { background:var(--bg2); border:1px solid var(--border); border-radius:8px; margin-bottom:8px; overflow:hidden; }
+  .group-hdr { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; cursor:pointer; transition:background 0.2s; }
+  .group-hdr:hover{background:rgba(45,140,240,0.04)}
+  .group-left { display:flex; align-items:center; gap:12px; }
+  .group-name { font-family:'Space Grotesk',sans-serif; font-size:13px; font-weight:600; color:var(--text); }
+  .group-meta { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:1px; }
+  .group-bar-wrap{width:110px}
+  .group-bar{height:4px;background:var(--panel);border-radius:2px;overflow:hidden}
+  .group-bar-fill{height:100%;border-radius:2px;transition:width 1s}
+  .group-toggle{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);transition:transform 0.25s}
+  .group-row.open .group-toggle{transform:rotate(180deg)}
+
+  .cap-list{display:none;border-top:1px solid var(--border)}
+  .group-row.open .cap-list{display:block}
+
+  .cap-list-hdr { display:grid; grid-template-columns:44px 110px 1fr 80px 70px 70px 130px 90px; gap:8px; padding:8px 14px; background:rgba(22,32,51,0.5); border-bottom:1px solid var(--border); }
+  .cap-list-hdr span { font-family:'DM Mono',monospace; font-size:9px; color:var(--text3); letter-spacing:1.5px; text-transform:uppercase; }
+
+  .cap-row { display:grid; grid-template-columns:44px 110px 1fr 80px 70px 70px 130px 90px; gap:8px; align-items:center; padding:10px 14px; border-bottom:1px solid rgba(22,32,51,0.5); font-size:12px; transition:background 0.15s; }
+  .cap-row:last-child{border-bottom:none}
+  .cap-row:hover{background:rgba(45,140,240,0.03)}
+  .cap-row.cap-fail{background:rgba(245,66,66,0.04);border-left:2px solid var(--red)}
+  .cap-row.cap-warn{background:rgba(245,200,66,0.04);border-left:2px solid var(--yellow)}
+
+  .cap-id{font-family:'DM Mono',monospace;font-size:10px;font-weight:500;color:var(--cyan)}
+  .cap-type{font-size:11px;color:var(--text2)}
+  .cap-bar-wrap{display:flex;align-items:center;gap:8px}
+  .cap-bar{flex:1;height:4px;background:var(--panel);border-radius:2px;overflow:hidden}
+  .cap-bar-fill{height:100%;border-radius:2px}
+  .cap-bar-pct{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;width:32px;text-align:right}
+  .cap-esr{font-family:'DM Mono',monospace;font-size:11px}
+  .cap-temp{font-family:'DM Mono',monospace;font-size:11px}
+  .cap-days{font-family:'Syne',sans-serif;font-size:12px;font-weight:600}
+  .cap-action{font-size:10px;font-weight:600;padding:3px 8px;border-radius:4px;text-align:center;white-space:nowrap}
+  .cap-action.replace-now{background:rgba(245,66,66,0.15);color:var(--red);border:1px solid rgba(245,66,66,0.3)}
+  .cap-action.monitor{background:rgba(245,200,66,0.1);color:var(--yellow);border:1px solid rgba(245,200,66,0.3)}
+  .cap-action.ok-action{background:rgba(5,245,160,0.08);color:var(--green);border:1px solid rgba(5,245,160,0.2)}
+
+  .loc-badge { display:inline-flex; align-items:center; gap:4px; font-family:'DM Mono',monospace; font-size:9px; color:var(--blue2); letter-spacing:1px; background:rgba(45,140,240,0.08); border:1px solid rgba(45,140,240,0.2); border-radius:4px; padding:2px 6px; margin-top:3px; }
+
+  .replace-alert { background:rgba(245,66,66,0.05); border:1px solid rgba(245,66,66,0.2); border-radius:8px; padding:12px 14px; margin-bottom:12px; }
+  .replace-alert-t { font-family:'DM Mono',monospace; font-size:10px; color:var(--red); letter-spacing:2px; margin-bottom:6px; }
+  .replace-alert-b { font-size:13px; color:var(--text); line-height:1.6; }
+
+  .method-card { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:14px; }
+  .method-card:hover { border-color:var(--border2); }
+
+  @media(max-width:1200px) {
+    .g4{grid-template-columns:repeat(2,1fr)} .gmain{grid-template-columns:1fr} .mach-grid{grid-template-columns:repeat(4,1fr)} .gdetail{grid-template-columns:1fr}
+    .cap-list-hdr,.cap-row{grid-template-columns:44px 100px 1fr 70px 60px 60px 110px 80px}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">👻</div>
+    <div>
+      <div class="logo-name">GhostCap AI</div>
+      <div class="logo-tag">Universal Capacitor Health Intelligence</div>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="live-dot"></div>
+    <span>Live Monitoring Active</span>
+    <span style="margin-left:10px;color:var(--text3)" id="clock"></span>
+  </div>
+  <div class="header-stats">
+    <div class="hstat"><div class="hstat-val">47</div><div class="hstat-label">Machines</div></div>
+    <div class="hstat"><div class="hstat-val" style="color:var(--green)">31</div><div class="hstat-label">Healthy</div></div>
+    <div class="hstat"><div class="hstat-val" style="color:var(--yellow)">11</div><div class="hstat-label">Warning</div></div>
+    <div class="hstat"><div class="hstat-val" style="color:var(--red)">5</div><div class="hstat-label">Critical</div></div>
+  </div>
+</header>
+
+<div class="nav-tabs">
+  <button class="tab active" onclick="showPage('dashboard',this)">Dashboard</button>
+  <button class="tab" onclick="showPage('drilldown',this)">Capacitor Localization</button>
+  <button class="tab" onclick="showPage('machine',this)">Machine Detail</button>
+  <button class="tab" onclick="showPage('alerts',this)">Alert Panel</button>
+  <button class="tab" onclick="showPage('demo',this)">Demo Mode</button>
+  <button class="tab" onclick="showPage('fleet',this)">Fleet Intelligence</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="g4">
+    <div class="kpi g"><div class="kpi-glow"></div><div class="kpi-icon">🏭</div><div class="kpi-label">Total Monitored</div><div class="kpi-val">47</div><div class="kpi-sub">Machines · 6 city zones</div></div>
+    <div class="kpi g"><div class="kpi-glow"></div><div class="kpi-icon">✅</div><div class="kpi-label">Healthy</div><div class="kpi-val">31</div><div class="kpi-sub">Health above 80%</div><div class="pbar"><div class="pfill" style="width:66%;background:var(--green)"></div></div></div>
+    <div class="kpi y"><div class="kpi-glow"></div><div class="kpi-icon">⚠️</div><div class="kpi-label">Warning</div><div class="kpi-val">11</div><div class="kpi-sub">Health 50—80%</div><div class="pbar"><div class="pfill" style="width:23%;background:var(--yellow)"></div></div></div>
+    <div class="kpi r"><div class="kpi-glow"></div><div class="kpi-icon">🚨</div><div class="kpi-label">Critical</div><div class="kpi-val">5</div><div class="kpi-sub">Health below 50%</div><div class="pbar"><div class="pfill" style="width:11%;background:var(--red)"></div></div></div>
+  </div>
+  <div class="gmain">
+    <div class="panel">
+      <div class="ptitle">City-Wide Machine Health Map — Click Any Machine to Drill Down</div>
+      <div class="mach-grid" id="machineGrid"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel"><div class="ptitle">Critical Alerts</div><div id="critAlerts"></div></div>
+      <div class="panel">
+        <div class="ptitle">System Accuracy</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">ESR Estimation</span><span style="color:var(--green);font-family:'DM Mono',monospace">94.2%</span></div><div class="pbar" style="height:6px"><div class="pfill" style="width:94%;background:linear-gradient(90deg,var(--blue),var(--green))"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">False Alarm Rate</span><span style="color:var(--green);font-family:'DM Mono',monospace">3.1%</span></div><div class="pbar" style="height:6px"><div class="pfill" style="width:3%;background:var(--green)"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Model Confidence</span><span style="color:var(--cyan);font-family:'DM Mono',monospace">91.8%</span></div><div class="pbar" style="height:6px"><div class="pfill" style="width:92%;background:linear-gradient(90deg,var(--blue),var(--cyan))"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Downtime Prevented</span><span style="color:var(--yellow);font-family:'DM Mono',monospace">85%</span></div><div class="pbar" style="height:6px"><div class="pfill" style="width:85%;background:linear-gradient(90deg,var(--yellow2),var(--yellow))"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">Capacitor Health Registry</div>
+    <table class="tbl"><thead><tr><th>Machine</th><th>Type</th><th>Health</th><th>ESR (Ω)</th><th>Baseline</th><th>Days Left</th><th>Velocity</th><th>Last Event</th></tr></thead><tbody id="esrTbody"></tbody></table>
+  </div>
+</div>
+
+<!-- CAPACITOR LOCALIZATION -->
+<div class="page" id="page-drilldown">
+  <div class="stitle">Capacitor Fault Localization — Zone → Machine → Group → Individual Capacitor</div>
+  <div class="g4" style="margin-bottom:16px">
+    <div class="panel" style="border-color:rgba(45,140,240,0.3)"><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:8px">LEVEL 1</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--blue2)">Zone</div><div style="font-size:12px;color:var(--text2);margin-top:4px">City zone with elevated failure rate</div></div>
+    <div class="panel" style="border-color:rgba(0,212,204,0.3)"><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:8px">LEVEL 2</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--cyan)">Machine</div><div style="font-size:12px;color:var(--text2);margin-top:4px">Exact machine ID within the zone</div></div>
+    <div class="panel" style="border-color:rgba(245,200,66,0.3)"><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:8px">LEVEL 3</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--yellow)">Cap Group</div><div style="font-size:12px;color:var(--text2);margin-top:4px">DC Link / Input Filter / Snubber / Output</div></div>
+    <div class="panel" style="border-color:rgba(245,66,66,0.3)"><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:8px">LEVEL 4</div><div style="font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:var(--red)">Individual Cap</div><div style="font-size:12px;color:var(--text2);margin-top:4px">Exact row, position, part number</div></div>
+  </div>
+  <div class="g4" style="margin-bottom:20px">
+    <div class="method-card"><div style="font-size:18px;margin-bottom:8px">📡</div><div style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">Signal Tap per Group</div><div style="font-size:11px;color:var(--text2);line-height:1.5">Dedicated ripple measurement point per group isolates which group is degrading</div></div>
+    <div class="method-card"><div style="font-size:18px;margin-bottom:8px">📊</div><div style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">FFT Frequency Analysis</div><div style="font-size:11px;color:var(--text2);line-height:1.5">Each cap resonates at a unique frequency — FFT decomposes signal to pinpoint the individual unit</div></div>
+    <div class="method-card"><div style="font-size:18px;margin-bottom:8px">🌡️</div><div style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">Thermal Fingerprinting</div><div style="font-size:11px;color:var(--text2);line-height:1.5">Failing caps run hotter — temperature spikes within a group identify the exact unit</div></div>
+    <div class="method-card"><div style="font-size:18px;margin-bottom:8px">⚡</div><div style="font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">Voltage Distribution</div><div style="font-size:11px;color:var(--text2);line-height:1.5">High ESR caps hog voltage in series banks — imbalance directly exposes the failing unit</div></div>
+  </div>
+  <div class="stitle">Live Drill-Down — Click Any Machine to Expand</div>
+  <div id="drillContainer"></div>
+</div>
+
+<!-- MACHINE DETAIL -->
+<div class="page" id="page-machine">
+  <div class="stitle">Machine Detail — Industrial Robot #7 — Factory Floor B</div>
+  <div class="gdetail">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel">
+        <div class="ptitle">Capacitor Health Index</div>
+        <div style="text-align:center;padding:10px 0">
+          <div class="gauge-wrap">
+            <svg class="gauge-svg" viewBox="0 0 180 180"><circle class="gauge-bg" cx="90" cy="90" r="74"/><circle class="gauge-fill" id="gaugeFill" cx="90" cy="90" r="74" stroke-dasharray="465" stroke-dashoffset="215"/></svg>
+            <div class="gauge-center"><div class="gauge-pct" id="gaugePct" style="color:var(--yellow)">54%</div><div class="gauge-lbl">Health Index</div></div>
+          </div>
+          <div class="gauge-badge warn">⚠ Warning</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div class="mbox"><div class="mbox-lbl">ESR Current</div><div class="mbox-val" style="color:var(--yellow)">0.51 Ω</div><div class="mbox-sub">Baseline: 0.11 Ω</div></div>
+          <div class="mbox"><div class="mbox-lbl">Days to Fail</div><div class="mbox-val" style="color:var(--yellow)">22</div><div class="mbox-sub">days remaining</div></div>
+          <div class="mbox"><div class="mbox-lbl">Cycles Left</div><div class="mbox-val" style="color:var(--cyan)">1,840</div><div class="mbox-sub">charge cycles</div></div>
+          <div class="mbox"><div class="mbox-lbl">Velocity</div><div class="mbox-val" style="color:var(--yellow);font-size:14px">Accel.</div><div class="mbox-sub">degradation rate</div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel">
+        <div class="ptitle">Live Signal Analysis — NASA PCoE Model Active</div>
+        <div class="chart-c"><div class="chart-lbl"><span>Ripple Voltage</span><span class="chart-val">0.31V pk-pk</span></div><svg id="rippleVChart" style="width:100%;height:65px"></svg></div>
+        <div class="chart-c"><div class="chart-lbl"><span>Ripple Current</span><span class="chart-val">2.14A rms</span></div><svg id="rippleCChart" style="width:100%;height:65px"></svg></div>
+        <div class="chart-c"><div class="chart-lbl"><span>Temperature Trend</span><span class="chart-val">67.3°C</span></div><svg id="tempChart" style="width:100%;height:65px"></svg></div>
+      </div>
+      <div class="panel"><div class="ptitle">ESR Degradation Curve — Predicted Trajectory</div><svg id="degradChart" style="width:100%;height:110px"></svg></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="panel">
+        <div class="ptitle">GhostCap AI Diagnosis</div>
+        <div style="background:rgba(245,200,66,0.05);border:1px solid rgba(245,200,66,0.2);border-radius:8px;padding:14px;margin-bottom:12px">
+          <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--yellow);letter-spacing:2px;margin-bottom:8px">Natural Language Report</div>
+          <div style="font-size:13px;line-height:1.6;color:var(--text)">Your capacitor is losing its ability to smooth electricity. ESR has risen from 0.11Ω to 0.51Ω (~46% electrolyte loss). <strong style="color:var(--yellow)">Replace within 22 days</strong> to avoid a <strong style="color:var(--red)">₹2,40,000 breakdown.</strong></div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px">
+          <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:12px">Cost Optimizer</div>
+          <div class="cost-bar"><div class="cost-lbl"><span style="color:var(--green)">Replace Now</span><span style="color:var(--green);font-family:'DM Mono',monospace">₹450</span></div><div class="cost-track"><div class="cost-fill" style="width:0.2%;background:var(--green)"></div></div></div>
+          <div class="cost-bar"><div class="cost-lbl"><span style="color:var(--red)">If Ignored</span><span style="color:var(--red);font-family:'DM Mono',monospace">₹2,40,000</span></div><div class="cost-track"><div class="cost-fill" style="width:100%;background:var(--red)"></div></div></div>
+          <div style="text-align:center;margin-top:12px">
+            <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:4px">Potential Savings</div>
+            <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--green)">₹2,39,550</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ptitle">Thermal Analysis</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg2);border-radius:6px;border:1px solid var(--border)"><span style="font-size:12px;color:var(--text2)">Operating Temp</span><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--yellow)">67.3°C</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg2);border-radius:6px;border:1px solid var(--border)"><span style="font-size:12px;color:var(--text2)">Rated Temp</span><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--green)">105°C</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 12px;background:var(--bg2);border-radius:6px;border:1px solid var(--border)"><span style="font-size:12px;color:var(--text2)">Thermal Margin</span><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--cyan)">37.7°C</span></div>
+          <div style="display:flex;justify-content:space-between;padding:8px 12px;background:rgba(245,200,66,0.05);border-radius:6px;border:1px solid rgba(245,200,66,0.2)"><span style="font-size:12px;color:var(--text2)">Thermal ESR Effect</span><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--yellow)">+12%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ALERTS -->
+<div class="page" id="page-alerts">
+  <div class="g2">
+    <div><div class="stitle">Active Fault Alerts</div><div id="alertList"></div></div>
+    <div>
+      <div class="stitle">Stress Event Log</div>
+      <div class="panel"><div id="stressLog"></div></div>
+      <div style="margin-top:16px">
+        <div class="stitle">Maintenance Schedule</div>
+        <div class="panel"><table class="tbl"><thead><tr><th>Machine</th><th>Action</th><th>Due</th><th>Cost</th></tr></thead><tbody id="maintTable"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEMO -->
+<div class="page" id="page-demo">
+  <div class="stitle">Demo Mode — Interactive Simulation</div>
+  <div class="g2">
+    <div>
+      <div class="panel" style="margin-bottom:14px">
+        <div class="ptitle">Simulation Controls</div>
+        <div class="demo-grid">
+          <button class="dbtn dg" onclick="simulate('healthy')"><span class="dicon">✅</span>Healthy Capacitor<div class="dsub">Health 95% · All signals normal · ESR 0.11Ω</div></button>
+          <button class="dbtn dy" onclick="simulate('aging')"><span class="dicon">⚠️</span>Aging Capacitor<div class="dsub">Health 54% · Ripple rising · ESR 0.51Ω</div></button>
+          <button class="dbtn dr" onclick="simulate('critical')"><span class="dicon">🚨</span>Critical Failure<div class="dsub">Health 22% · Failure in 6 days</div></button>
+          <button class="dbtn db" onclick="simulate('surge')"><span class="dicon">⚡</span>Inject Voltage Surge<div class="dsub">Stress event · RUL recalculates</div></button>
+        </div>
+        <div class="slider-wrap">
+          <div class="slider-lbl"><span>Manual Health Control</span><span id="sliderVal" style="color:var(--cyan)">54%</span></div>
+          <input type="range" min="1" max="100" value="54" id="healthSlider" oninput="sliderUpdate(this.value)">
+        </div>
+      </div>
+      <div class="panel"><div class="ptitle">Simulation Event Log</div><div id="simLog" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);line-height:2.1;max-height:180px;overflow-y:auto"></div></div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Live Simulation Result</div>
+      <div style="text-align:center;padding:10px 0">
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 180 180"><circle class="gauge-bg" cx="90" cy="90" r="74"/><circle class="gauge-fill" id="demoGaugeFill" cx="90" cy="90" r="74" stroke-dasharray="465" stroke-dashoffset="215"/></svg>
+          <div class="gauge-center"><div class="gauge-pct" id="demoGaugePct" style="color:var(--yellow)">54%</div><div class="gauge-lbl">Simulated</div></div>
+        </div>
+        <div class="gauge-badge warn" id="demoGaugeStatus">⚠ Warning</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 8px 12px">
+        <div class="mbox"><div class="mbox-lbl">Simulated ESR</div><div class="mbox-val" id="demoESR" style="color:var(--yellow)">0.51Ω</div></div>
+        <div class="mbox"><div class="mbox-lbl">Days to Fail</div><div class="mbox-val" id="demoDays" style="color:var(--yellow)">22</div></div>
+        <div class="mbox"><div class="mbox-lbl">Velocity</div><div class="mbox-val" id="demoVel" style="color:var(--yellow);font-size:14px">Accel.</div></div>
+        <div class="mbox"><div class="mbox-lbl">Replace Cost</div><div class="mbox-val" id="demoCost" style="color:var(--green);font-size:14px">₹450</div></div>
+      </div>
+      <div style="padding:0 8px 12px">
+        <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px">
+          <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:8px">AI Report</div>
+          <div id="demoReport" style="font-size:13px;line-height:1.55;color:var(--text)">Your capacitor is at moderate risk. Replace within 22 days to avoid breakdown.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FLEET -->
+<div class="page" id="page-fleet">
+  <div class="stitle">Fleet Intelligence — City-Wide Overview</div>
+  <div class="g4" style="margin-bottom:18px">
+    <div class="fstat"><div class="fstat-val" style="color:var(--blue2)">47</div><div class="fstat-lbl">Total Machines</div><div style="font-size:12px;color:var(--text2);margin-top:8px">Across 6 zones</div></div>
+    <div class="fstat"><div class="fstat-val" style="color:var(--red)">8</div><div class="fstat-lbl">Failures in 30 Days</div><div style="font-size:12px;color:var(--text2);margin-top:8px">Predicted ahead</div></div>
+    <div class="fstat"><div class="fstat-val" style="color:var(--green)">₹18.7L</div><div class="fstat-lbl">Downtime Prevented</div><div style="font-size:12px;color:var(--text2);margin-top:8px">This month</div></div>
+    <div class="fstat"><div class="fstat-val" style="color:var(--yellow)">₹3,600</div><div class="fstat-lbl">Budget — Next 30d</div><div style="font-size:12px;color:var(--text2);margin-top:8px">Maintenance est.</div></div>
+  </div>
+  <div class="g3">
+    <div class="panel">
+      <div class="ptitle">Health Distribution</div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="color:var(--green)">● Healthy (&gt;80%)</span><span style="color:var(--green);font-family:'Syne',sans-serif;font-weight:700">31</span></div><div class="pbar" style="height:8px"><div class="pfill" style="width:66%;background:var(--green)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="color:var(--yellow)">● Warning (50—80%)</span><span style="color:var(--yellow);font-family:'Syne',sans-serif;font-weight:700">11</span></div><div class="pbar" style="height:8px"><div class="pfill" style="width:23%;background:var(--yellow)"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span style="color:var(--red)">● Critical (&lt;50%)</span><span style="color:var(--red);font-family:'Syne',sans-serif;font-weight:700">5</span></div><div class="pbar" style="height:8px"><div class="pfill" style="width:11%;background:var(--red)"></div></div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">Fault Type Breakdown</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg2);border-radius:8px;border:1px solid var(--border)"><div><div style="font-size:13px;font-weight:600">Capacitor Aging</div><div style="font-size:11px;color:var(--text3);margin-top:2px">ESR increase — gradual</div></div><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--yellow)">61%</div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg2);border-radius:8px;border:1px solid var(--border)"><div><div style="font-size:13px;font-weight:600">Thermal Stress</div><div style="font-size:11px;color:var(--text3);margin-top:2px">High temp degradation</div></div><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--red)">23%</div></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg2);border-radius:8px;border:1px solid var(--border)"><div><div style="font-size:13px;font-weight:600">Voltage Surge</div><div style="font-size:11px;color:var(--text3);margin-top:2px">Spike induced damage</div></div><div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--blue2)">16%</div></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptitle">30-Day Failure Forecast</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;padding:9px 12px;background:rgba(245,66,66,0.05);border-radius:7px;border:1px solid rgba(245,66,66,0.2)"><span style="font-size:12px;color:var(--text2)">Week 1 (0-7 days)</span><span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--red)">2 failures</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 12px;background:rgba(245,200,66,0.05);border-radius:7px;border:1px solid rgba(245,200,66,0.2)"><span style="font-size:12px;color:var(--text2)">Week 2 (8-14 days)</span><span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--yellow)">3 failures</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 12px;background:rgba(245,200,66,0.05);border-radius:7px;border:1px solid rgba(245,200,66,0.2)"><span style="font-size:12px;color:var(--text2)">Week 3 (15-21 days)</span><span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--yellow)">2 failures</span></div>
+        <div style="display:flex;justify-content:space-between;padding:9px 12px;background:var(--bg2);border-radius:7px;border:1px solid var(--border)"><span style="font-size:12px;color:var(--text2)">Week 4 (22-30 days)</span><span style="font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--text)">1 failure</span></div>
+        <div style="padding:12px;background:rgba(5,245,160,0.05);border-radius:7px;border:1px solid rgba(5,245,160,0.2);text-align:center;margin-top:4px">
+          <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:2px;margin-bottom:5px">Budget Required</div>
+          <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;color:var(--green)">₹3,600</div>
+          <div style="font-size:11px;color:var(--text2)">vs ₹19.2L if reactive</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="ptitle">Zone-Wise Performance Matrix</div>
+    <table class="tbl"><thead><tr><th>Zone</th><th>Machines</th><th>Avg Health</th><th>Critical</th><th>Predicted Failures</th><th>Budget</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td style="color:var(--cyan);font-weight:500">Zone A — EV Charging</td><td>8</td><td><span style="color:var(--green);font-family:'Syne',sans-serif;font-weight:700">82%</span></td><td>1</td><td>2</td><td style="color:var(--green)">₹900</td><td><span class="pill ok">● Good</span></td></tr>
+      <tr><td style="color:var(--cyan);font-weight:500">Zone B — Solar Farm</td><td>12</td><td><span style="color:var(--yellow);font-family:'Syne',sans-serif;font-weight:700">67%</span></td><td>2</td><td>3</td><td style="color:var(--yellow)">₹1,350</td><td><span class="pill warn">● Monitor</span></td></tr>
+      <tr><td style="color:var(--cyan);font-weight:500">Zone C — Industrial</td><td>15</td><td><span style="color:var(--yellow);font-family:'Syne',sans-serif;font-weight:700">71%</span></td><td>1</td><td>2</td><td style="color:var(--yellow)">₹900</td><td><span class="pill warn">● Monitor</span></td></tr>
+      <tr><td style="color:var(--cyan);font-weight:500">Zone D — Hospital</td><td>6</td><td><span style="color:var(--green);font-family:'Syne',sans-serif;font-weight:700">91%</span></td><td>0</td><td>0</td><td style="color:var(--green)">₹0</td><td><span class="pill ok">● Good</span></td></tr>
+      <tr><td style="color:var(--cyan);font-weight:500">Zone E — Data Centre</td><td>4</td><td><span style="color:var(--red);font-family:'Syne',sans-serif;font-weight:700">44%</span></td><td>1</td><td>1</td><td style="color:var(--red)">₹450</td><td><span class="pill crit">● Critical</span></td></tr>
+      <tr><td style="color:var(--cyan);font-weight:500">Zone F — Railway</td><td>2</td><td><span style="color:var(--green);font-family:'Syne',sans-serif;font-weight:700">88%</span></td><td>0</td><td>0</td><td style="color:var(--green)">₹0</td><td><span class="pill ok">● Good</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+</div>
+<div id="notifArea"></div>
+
+<script>
+// CLOCK
+setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-IN',{hour12:false})+' IST'},1000);
+
+// PAGE NAV
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+}
+
+// MACHINE DATA
+const machines=[
+  {id:'M-01',type:'EV Charger', health:94,esr:0.17,days:61,vel:'Stable', zone:'A',icon:'⚡'},
+  {id:'M-02',type:'Solar Inv.', health:78,esr:0.29,days:38,vel:'Stable', zone:'B',icon:'☀️'},
+  {id:'M-03',type:'CNC Robot',  health:22,esr:0.87,days:6, vel:'Critical',zone:'C',icon:'🤖'},
+  {id:'M-04',type:'UPS Sys.',   health:88,esr:0.21,days:54,vel:'Stable', zone:'D',icon:'🔋'},
+  {id:'M-05',type:'EV Charger', health:54,esr:0.51,days:22,vel:'Accel.', zone:'A',icon:'⚡'},
+  {id:'M-06',type:'Motor Drive',health:41,esr:0.63,days:14,vel:'Accel.', zone:'C',icon:'⚙️'},
+  {id:'M-07',type:'Solar Inv.', health:91,esr:0.19,days:67,vel:'Stable', zone:'B',icon:'☀️'},
+  {id:'M-08',type:'Rail Trac.', health:83,esr:0.24,days:49,vel:'Stable', zone:'F',icon:'🚂'},
+  {id:'M-09',type:'HVAC Ctrl.', health:67,esr:0.38,days:31,vel:'Stable', zone:'C',icon:'❄️'},
+  {id:'M-10',type:'CNC Robot',  health:35,esr:0.71,days:11,vel:'Critical',zone:'C',icon:'🤖'},
+  {id:'M-11',type:'EV Charger', health:96,esr:0.12,days:78,vel:'Stable', zone:'A',icon:'⚡'},
+  {id:'M-12',type:'Solar Inv.', health:73,esr:0.32,days:35,vel:'Stable', zone:'B',icon:'☀️'},
+  {id:'M-13',type:'UPS Sys.',   health:58,esr:0.46,days:25,vel:'Accel.', zone:'D',icon:'🔋'},
+  {id:'M-14',type:'Motor Drive',health:89,esr:0.20,days:58,vel:'Stable', zone:'C',icon:'⚙️'},
+  {id:'M-15',type:'Data Ctr.',  health:44,esr:0.60,days:18,vel:'Accel.', zone:'E',icon:'🖥️'},
+  {id:'M-16',type:'EV Charger', health:81,esr:0.26,days:47,vel:'Stable', zone:'A',icon:'⚡'},
+  {id:'M-17',type:'Solar Inv.', health:92,esr:0.18,days:69,vel:'Stable', zone:'B',icon:'☀️'},
+  {id:'M-18',type:'CNC Robot',  health:63,esr:0.41,days:28,vel:'Stable', zone:'C',icon:'🤖'},
+  {id:'M-19',type:'Rail Trac.', health:76,esr:0.31,days:40,vel:'Stable', zone:'F',icon:'🚂'},
+  {id:'M-20',type:'Hospital',   health:98,esr:0.11,days:91,vel:'Stable', zone:'D',icon:'🏥'},
+];
+
+function cc(h){return h>80?'ok':h>50?'warn':'crit'}
+function col(h){return h>80?'var(--green)':h>50?'var(--yellow)':'var(--red)'}
+function vc(v){return v==='Stable'?'stable':v==='Accel.'?'accel':'crit'}
+
+// CAP DATA
+function getCapData(mId){
+  const m=machines.find(x=>x.id===mId);
+  const base=m?m.health:80;
+  const groups=[
+    {name:'DC Link',   desc:'Main DC bus smoothing',         sym:'DCL',caps:4},
+    {name:'Input Filter',desc:'EMI / noise suppression',    sym:'INF',caps:3},
+    {name:'Snubber',   desc:'Switching transient protection',sym:'SNB',caps:2},
+    {name:'Output Filter',desc:'Output voltage smoothing',  sym:'OUT',caps:3},
+  ];
+  return groups.map((g,gi)=>{
+    const gh=Math.max(8,Math.min(98,base+(gi===0?-12:gi===1?+5:gi===2?+8:+4)+(Math.random()*8-4)));
+    const caps=[];
+    for(let ci=0;ci<g.caps;ci++){
+      let ch=gh+(Math.random()*28-14);
+      if(base<50&&gi===0&&ci===1)ch=Math.min(ch,26);
+      ch=Math.max(5,Math.min(98,Math.round(ch)));
+      const esr=parseFloat((0.11+(1-ch/100)*0.89).toFixed(2));
+      const temp=Math.round(48+(1-ch/100)*42+Math.random()*5);
+      const days=Math.max(2,Math.round(ch*0.78+Math.random()*5));
+      caps.push({id:`${g.sym}-C${ci+1}`,type:ci%2===0?'330µF 400V':'470µF 400V',health:ch,esr,temp,days,part:`Vishay BCcomponents ${ci%2===0?'330':'470'}µF`,loc:`Row ${gi+1}, Pos ${ci+1}`,addr:`${mId.replace('-','')}-${g.sym}-C${ci+1}`});
+    }
+    return{...g,health:Math.round(caps.reduce((s,c)=>s+c.health,0)/caps.length),caps};
+  });
+}
+
+// BUILD MACHINE GRID
+function buildGrid(){
+  const g=document.getElementById('machineGrid');
+  machines.forEach(m=>{
+    const cls=cc(m.health);
+    g.innerHTML+=`<div class="mnode ${cls}" onclick="openDrill('${m.id}')" title="${m.id} — ${m.type}"><div class="ndot"></div><div class="nicon">${m.icon}</div><div class="nid">${m.id}</div><div class="nhp">${m.health}%</div></div>`;
+  });
+}
+
+// BUILD ESR TABLE
+function buildESR(){
+  const tb=document.getElementById('esrTbody');
+  machines.slice(0,12).forEach(m=>{
+    tb.innerHTML+=`<tr>
+      <td style="font-family:'DM Mono',monospace;color:var(--cyan)">${m.id}</td>
+      <td style="color:var(--text2)">${m.type}</td>
+      <td><span class="pill ${cc(m.health)}">● ${m.health}%</span></td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:${col(m.health)}">${m.esr}Ω</td>
+      <td style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)">0.11Ω</td>
+      <td style="font-family:'Syne',sans-serif;font-weight:700;color:${m.days<15?'var(--red)':m.days<30?'var(--yellow)':'var(--green)'}">${m.days}d</td>
+      <td><span class="vel ${vc(m.vel)}">${m.vel}</span></td>
+      <td style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)">${rnd()}</td>
+    </tr>`;
+  });
+}
+
+function rnd(){const d=new Date();d.setHours(d.getHours()-Math.floor(Math.random()*48));return d.toLocaleDateString('en-IN')+' '+d.toLocaleTimeString('en-IN',{hour12:false,hour:'2-digit',minute:'2-digit'});}
+
+// BUILD DRILL-DOWN
+function buildDrill(){
+  const con=document.getElementById('drillContainer');con.innerHTML='';
+  machines.slice(0,8).forEach(m=>{
+    const cls=cc(m.health);
+    const groups=getCapData(m.id);
+    const critCaps=groups.flatMap(g=>g.caps).filter(c=>c.health<50);
+    let h=`<div class="drill-machine" id="dm-${m.id}" onclick="toggleDrill('${m.id}')">
+      <div class="drill-mhdr">
+        <div class="drill-mleft">
+          <div class="drill-micon ${cls}">${m.icon}</div>
+          <div>
+            <div class="drill-mname">${m.id} — ${m.type}</div>
+            <div class="drill-mmeta">Zone ${m.zone} · ${groups.reduce((s,g)=>s+g.caps,0)} capacitors · ${groups.length} groups</div>
+            ${critCaps.length>0?`<div style="margin-top:4px;font-family:'DM Mono',monospace;font-size:9px;color:var(--red);letter-spacing:1.5px">⚠ ${critCaps.length} CAP${critCaps.length>1?'S':''} NEED REPLACEMENT</div>`:''}
+          </div>
+        </div>
+        <div class="drill-mright">
+          <span class="pill ${cls}">● ${m.health}%</span>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:${m.days<15?'var(--red)':m.days<30?'var(--yellow)':'var(--green)'}">${m.days}d left</span>
+          <span class="drill-toggle">▼</span>
+        </div>
+      </div>
+      <div class="drill-groups" id="dg-${m.id}">`;
+
+    if(critCaps.length>0){
+      h+=`<div class="replace-alert"><div class="replace-alert-t">🚨 Immediate Replacement Required</div><div class="replace-alert-b">`;
+      critCaps.forEach(c=>{h+=`<div style="margin-bottom:4px">→ <strong style="color:var(--red)">${c.id}</strong> at <strong style="color:var(--cyan)">${c.loc}</strong> — Health: ${c.health}% — ${c.part} — <strong style="color:var(--green)">₹450</strong></div>`;});
+      h+=`</div></div>`;
+    }
+
+    groups.forEach(g=>{
+      const gc=cc(g.health);
+      const hasIssue=g.caps.some(c=>c.health<50);
+      h+=`<div class="group-row${hasIssue?' open':''}" id="gr-${m.id}-${g.sym}">
+        <div class="group-hdr" onclick="event.stopPropagation();toggleGroup('${m.id}','${g.sym}')">
+          <div class="group-left">
+            <div>
+              <div class="group-name">${g.name} <span style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);letter-spacing:1px">[${g.sym}]</span></div>
+              <div class="group-meta">${g.desc} · ${g.caps} capacitors</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px">
+            <div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3);margin-bottom:4px;letter-spacing:1px">Group Health</div>
+            <div class="group-bar-wrap"><div class="group-bar"><div class="group-bar-fill" style="width:${g.health}%;background:${col(g.health)}"></div></div></div></div>
+            <span class="pill ${gc}" style="font-size:10px">● ${g.health}%</span>
+            <span class="group-toggle">▼</span>
+          </div>
+        </div>
+        <div class="cap-list">
+          <div class="cap-list-hdr"><span>Cap ID</span><span>Part</span><span>Health</span><span>ESR (Ω)</span><span>Temp</span><span>Days</span><span>Location</span><span>Action</span></div>`;
+
+      g.caps.forEach(c=>{
+        const rowC=c.health<50?'cap-fail':c.health<80?'cap-warn':'';
+        const actC=c.health<50?'replace-now':c.health<80?'monitor':'ok-action';
+        const actT=c.health<50?'Replace Now':c.health<80?'Monitor':'Healthy';
+        h+=`<div class="cap-row ${rowC}">
+          <span class="cap-id">${c.id}</span>
+          <span class="cap-type">${c.type}</span>
+          <div class="cap-bar-wrap"><div class="cap-bar"><div class="cap-bar-fill" style="width:${c.health}%;background:${col(c.health)}"></div></div><span class="cap-bar-pct" style="color:${col(c.health)}">${c.health}%</span></div>
+          <span class="cap-esr" style="color:${col(c.health)}">${c.esr}Ω</span>
+          <span class="cap-temp" style="color:${c.temp>75?'var(--red)':c.temp>65?'var(--yellow)':'var(--green)'}">${c.temp}°C</span>
+          <span class="cap-days" style="color:${c.days<15?'var(--red)':c.days<30?'var(--yellow)':'var(--green)'}">${c.days}d</span>
+          <div><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text3)">${c.loc}</div><div class="loc-badge">📍 ${c.addr}</div></div>
+          <span class="cap-action ${actC}">${actT}</span>
+        </div>`;
+      });
+      h+=`</div></div>`;
+    });
+    h+=`</div></div>`;
+    con.innerHTML+=h;
+  });
+}
+
+function toggleDrill(id){document.getElementById('dm-'+id).classList.toggle('expanded');}
+function toggleGroup(mId,sym){document.getElementById(`gr-${mId}-${sym}`).classList.toggle('open');}
+
+function openDrill(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach((t,i)=>{if(i===1)t.classList.add('active');else t.classList.remove('active');});
+  document.getElementById('page-drilldown').classList.add('active');
+  setTimeout(()=>{const el=document.getElementById('dm-'+id);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('expanded');}},120);
+}
+
+// ALERTS
+function buildAlerts(){
+  const alerts=[
+    {t:'crit',m:'M-03',msg:'DC Link capacitor DCL-C2 approaching catastrophic failure. ESR: 0.87Ω. Location: Row 1, Pos 2. Replace IMMEDIATELY to prevent ₹2,40,000 breakdown.',tm:'2 min ago'},
+    {t:'crit',m:'M-10',msg:'Snubber cap SNB-C1 degradation accelerating post-surge. RUL reduced 8 days. Location: Row 3, Pos 1.',tm:'47 min ago'},
+    {t:'warn',m:'M-05',msg:'Input filter INF-C2 health at 54%. Velocity increasing. Schedule replacement within 22 days.',tm:'2h ago'},
+    {t:'warn',m:'M-06',msg:'Thermal stress on DC Link group. 12°C above baseline. ESR correction applied.',tm:'3h ago'},
+    {t:'info',m:'M-13',msg:'Routine check — Output filter caps at 58%. On track for scheduled replacement.',tm:'5h ago'},
+  ];
+  const list=document.getElementById('alertList');
+  alerts.forEach(a=>{
+    list.innerHTML+=`<div class="alert-card ${a.t==='warn'?'warn':a.t==='info'?'info':''}"><div class="alert-hdr"><span class="alert-type">⬡ ${a.t==='crit'?'Critical':a.t==='warn'?'Warning':'Info'} — ${a.m}</span><span class="alert-time">${a.tm}</span></div><div class="alert-msg">${a.msg}</div></div>`;
+  });
+  const cd=document.getElementById('critAlerts');
+  alerts.filter(a=>a.t==='crit').forEach(a=>{
+    cd.innerHTML+=`<div class="alert-card" style="margin-bottom:8px"><div class="alert-hdr"><span class="alert-type">🚨 ${a.m}</span><span class="alert-time">${a.tm}</span></div><div class="alert-msg" style="font-size:12px">${a.msg.substring(0,110)}...</div></div>`;
+  });
+}
+
+function buildStress(){
+  const events=[
+    {c:'var(--red)',   t:'14:32:17', type:'VOLTAGE SURGE',d:'M-03 — 480V spike — DCL-C2 RUL −8 days'},
+    {c:'var(--yellow)',t:'11:15:44', type:'OVERCURRENT',  d:'M-06 — 142% rated current — 3.2s duration'},
+    {c:'var(--red)',   t:'09:08:22', type:'THERMAL EVENT',d:'M-10 — Temp spike +24°C — ESR accelerated'},
+    {c:'var(--yellow)',t:'Yesterday',type:'VOLTAGE SURGE',d:'M-15 — 390V spike — minor RUL impact'},
+    {c:'var(--blue2)', t:'2d ago',   type:'POWER CYCLE',  d:'M-02 — 47 rapid cycles detected'},
+  ];
+  const log=document.getElementById('stressLog');
+  events.forEach(e=>{
+    log.innerHTML+=`<div class="slog-item"><div class="sdot" style="background:${e.c};box-shadow:0 0 6px ${e.c}"></div><div><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text3)">${e.t} — <span style="color:${e.c}">${e.type}</span></div><div style="font-size:12px;color:var(--text);margin-top:2px">${e.d}</div></div></div>`;
+  });
+}
+
+function buildMaint(){
+  const items=[
+    {m:'M-03',a:'Replace DCL-C2 (Row 1, Pos 2)',due:'In 6 days', cost:'₹450',u:true},
+    {m:'M-10',a:'Replace SNB-C1 (Row 3, Pos 1)',due:'In 11 days',cost:'₹450',u:true},
+    {m:'M-06',a:'Replace DC Link group (4 caps)',due:'In 14 days',cost:'₹1,800',u:true},
+    {m:'M-15',a:'Replace Output Filter group',   due:'In 18 days',cost:'₹900',u:false},
+    {m:'M-05',a:'Monitor INF-C2 closely',        due:'In 22 days',cost:'₹450',u:false},
+  ];
+  const tb=document.getElementById('maintTable');
+  items.forEach(i=>{
+    tb.innerHTML+=`<tr><td style="font-family:'DM Mono',monospace;color:var(--cyan)">${i.m}</td><td style="font-size:12px">${i.a}</td><td style="color:${i.u?'var(--red)':'var(--yellow)'};font-family:'DM Mono',monospace;font-size:11px">${i.due}</td><td style="color:var(--green);font-family:'Syne',sans-serif;font-weight:700">${i.cost}</td></tr>`;
+  });
+}
+
+// SIGNALS
+function drawSig(id,color,health,type){
+  const svg=document.getElementById(id);if(!svg)return;
+  const W=svg.clientWidth||600,H=65;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const amp=type==='temp'?4:(1-health/100)*16+3;
+  const freq=type==='voltage'?0.07:type==='current'?0.055:0.018;
+  let pts='';
+  for(let x=0;x<=W;x+=3){const n=(Math.random()-0.5)*amp*0.35;const y=H/2+Math.sin(x*freq)*amp+n;pts+=`${x},${y} `;}
+  svg.innerHTML=`<line x1="0" y1="${H/2}" x2="${W}" y2="${H/2}" stroke="rgba(255,255,255,0.04)" stroke-width="1" stroke-dasharray="4,4"/><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+function drawDegrad(){
+  const svg=document.getElementById('degradChart');if(!svg)return;
+  const W=svg.clientWidth||600,H=110,pad=28;
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const data=[100,94,87,79,70,60,54,45,35,24,12,3];
+  let pp='',fp='';
+  data.forEach((h,i)=>{const x=pad+(i/11)*(W-pad*2);const y=pad+((100-h)/100)*(H-pad*2);if(i<=6)pp+=`${x},${y} `;if(i>=6)fp+=`${x},${y} `;});
+  const nx=pad+(6/11)*(W-pad*2);
+  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  svg.innerHTML=`${[0,25,50,75,100].map(h=>{const y=pad+((100-h)/100)*(H-pad*2);return`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="rgba(255,255,255,0.04)" stroke-width="1"/><text x="${pad-4}" y="${y+4}" fill="var(--text3)" font-size="8" text-anchor="end" font-family="DM Mono">${h}</text>`;}).join('')}<polyline points="${pp}" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round"/><polyline points="${fp}" fill="none" stroke="var(--red)" stroke-width="2" stroke-dasharray="5,3" stroke-linecap="round"/><line x1="${nx}" y1="${pad}" x2="${nx}" y2="${H-pad}" stroke="var(--cyan)" stroke-width="1" stroke-dasharray="3,3"/><text x="${nx+4}" y="${pad+9}" fill="var(--cyan)" font-size="8" font-family="DM Mono">NOW</text><rect x="${pad+(10/11)*(W-pad*2)}" y="${pad}" width="${W-pad-(pad+(10/11)*(W-pad*2))}" height="${H-pad*2}" fill="rgba(245,66,66,0.07)"/>${months.map((m,i)=>`<text x="${pad+(i/11)*(W-pad*2)}" y="${H-7}" fill="var(--text3)" font-size="7" text-anchor="middle" font-family="DM Mono">${m}</text>`).join('')}<text x="${W-pad+4}" y="${H-pad+4}" fill="var(--red)" font-size="8" font-family="DM Mono">FAIL</text>`;
+}
+
+// DEMO
+let simLog=[];
+function addLog(m){const t=new Date().toLocaleTimeString('en-IN',{hour12:false});simLog.unshift(`[${t}] ${m}`);if(simLog.length>20)simLog.pop();document.getElementById('simLog').innerHTML=simLog.join('<br>');}
+
+const cfgs={
+  healthy:{h:95,esr:'0.11Ω',days:78,vel:'Stable',col:'var(--green)',cls:'ok',status:'✅ Healthy',rep:'Your capacitor is in excellent condition. ESR at baseline (0.11Ω). No action required.',log:'▶ HEALTHY — ESR 0.11Ω — Health 95% — All signals normal'},
+  aging:  {h:54,esr:'0.51Ω',days:22,vel:'Accel.',col:'var(--yellow)',cls:'warn',status:'⚠ Warning',rep:'Your capacitor is losing its ability to smooth electricity. ~46% electrolyte evaporated. Replace within 22 days to avoid ₹2,40,000 breakdown.',log:'▶ AGING — ESR 0.51Ω — Health 54% — Ripple increasing'},
+  critical:{h:22,esr:'0.87Ω',days:6,vel:'Critical',col:'var(--red)',cls:'crit',status:'🚨 Critical',rep:'URGENT: Capacitor on verge of catastrophic failure. ESR risen 690% above baseline. Replace IMMEDIATELY to prevent ₹2,40,000 breakdown.',log:'▶ CRITICAL — ESR 0.87Ω — Health 22% — Failure in 6 days'},
+  surge:  {h:41,esr:'0.64Ω',days:14,vel:'Critical',col:'var(--red)',cls:'crit',status:'⚡ Surge Detected',rep:'VOLTAGE SURGE: 480V spike detected. GhostCap AI recalculated RUL — failure reduced by 8 days. Replace within 14 days.',log:'▶ SURGE INJECTED — 480V — RUL recalculated — −8 day penalty'},
+};
+
+function simulate(mode){
+  const c=cfgs[mode];
+  updDemo(c.h,c.col,c.cls,c.status);
+  document.getElementById('demoESR').textContent=c.esr; document.getElementById('demoESR').style.color=c.col;
+  document.getElementById('demoDays').textContent=c.days; document.getElementById('demoDays').style.color=c.col;
+  document.getElementById('demoVel').textContent=c.vel; document.getElementById('demoVel').style.color=c.col;
+  document.getElementById('demoReport').textContent=c.rep;
+  document.getElementById('healthSlider').value=c.h; document.getElementById('sliderVal').textContent=c.h+'%';
+  addLog(c.log);
+  notif(c.log.replace('▶ ',''), mode==='healthy'?'g':mode==='aging'?'y':'');
+}
+
+function sliderUpdate(v){
+  document.getElementById('sliderVal').textContent=v+'%';
+  const h=parseInt(v),esr=(0.11+(1-h/100)*0.89).toFixed(2),days=Math.max(1,Math.round(h*0.82));
+  const vel=h>70?'Stable':h>40?'Accel.':'Critical';
+  const col=h>80?'var(--green)':h>50?'var(--yellow)':'var(--red)';
+  const cls=h>80?'ok':h>50?'warn':'crit';
+  updDemo(h,col,cls,h>80?'✅ Healthy':h>50?'⚠ Warning':'🚨 Critical');
+  document.getElementById('demoESR').textContent=esr+'Ω'; document.getElementById('demoESR').style.color=col;
+  document.getElementById('demoDays').textContent=days; document.getElementById('demoDays').style.color=col;
+  document.getElementById('demoVel').textContent=vel; document.getElementById('demoVel').style.color=col;
+  addLog(`▶ Manual — Health: ${h}% — ESR: ${esr}Ω — ${days} days`);
+}
+
+function updDemo(health,color,cls,status){
+  const off=465-(health/100)*465;
+  const f=document.getElementById('demoGaugeFill');
+  f.style.strokeDashoffset=off;f.style.stroke=color;
+  document.getElementById('demoGaugePct').textContent=health+'%';
+  document.getElementById('demoGaugePct').style.color=color;
+  const ds=document.getElementById('demoGaugeStatus');
+  ds.textContent=status;ds.className=`gauge-badge ${cls}`;
+}
+
+function notif(msg,type,dur=3500){
+  const d=document.createElement('div');
+  d.className=`notif ${type}`;
+  const lbl={'g':'✅ OK','y':'⚠ WARNING','':'🚨 ALERT'};
+  d.innerHTML=`<div class="notif-t">${lbl[type]||'🚨 ALERT'}</div><div class="notif-m">${msg.substring(0,90)}</div>`;
+  document.getElementById('notifArea').appendChild(d);
+  setTimeout(()=>d.remove(),dur);
+}
+
+// INIT
+window.onload=function(){
+  buildGrid(); buildESR(); buildAlerts(); buildStress(); buildMaint(); buildDrill();
+  // Main gauge
+  const f=document.getElementById('gaugeFill');
+  f.style.strokeDashoffset=465-(54/100)*465; f.style.stroke='var(--yellow)';
+  // Signals
+  function redraw(){drawSig('rippleVChart','var(--cyan)',54,'voltage');drawSig('rippleCChart','var(--yellow)',54,'current');drawSig('tempChart','var(--red)',54,'temp');}
+  redraw(); setInterval(redraw,1600); drawDegrad();
+  addLog('▶ GhostCap AI initialized — NASA PCoE model loaded');
+  addLog('▶ GRU neural network ready — 94.2% accuracy');
+  addLog('▶ Monitoring 47 machines · 4 cap groups each');
+  setTimeout(()=>notif('M-03 DCL-C2: Critical — Replace in 6 days','',4500),2000);
+  setTimeout(()=>notif('M-05 INF-C2: Warning — Health at 54%','y',4000),6000);
+  window.addEventListener('resize',()=>{redraw();drawDegrad();});
+};
+</script>
+</body>
+</html>
